@@ -3,20 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Espresso Receipt</title>
+  <title>Daily Espresso Blueprint</title>
   <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f1efe9;
-      --dot: #d3d0c8;
-      --paper: #ffffff;
-      --paper-top: #f7f6f2;
-      --ink: #141414;
-      --muted: #5c5b57;
-      --rule: #b8b5ad;
+      --bp-bg-deep: #091e3a;
+      --bp-bg-mid: #0f315c;
+      --bp-grid-minor: rgba(148, 203, 255, 0.08);
+      --bp-grid-major: rgba(148, 203, 255, 0.17);
+      --bp-cyan: #5cc8ff;
+      --bp-light: #d9eeff;
+      --paper: #f6faff;
+      --paper-top: #e8f2fc;
+      --ink: #0b2647;
+      --ink-muted: #456891;
+      --accent: #1557a8;
+      --rule: #9bb8d9;
     }
 
     * {
@@ -31,10 +36,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 14px 36px;
-      background-color: var(--bg);
-      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-      background-size: 18px 18px;
+      padding: 26px 14px 36px;
+      background-color: var(--bp-bg-deep);
+      background-image:
+        linear-gradient(var(--bp-grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px),
+        linear-gradient(var(--bp-grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px),
+        radial-gradient(circle at 50% 15%, var(--bp-bg-mid) 0%, var(--bp-bg-deep) 85%);
+      background-size:
+        100px 100px,
+        100px 100px,
+        20px 20px,
+        20px 20px,
+        100% 100%;
       font-family: "Space Mono", "Courier New", Courier, monospace;
       color: var(--ink);
       overflow-x: hidden;
@@ -42,45 +57,82 @@
 
     .stage {
       width: 100%;
-      max-width: 392px;
+      max-width: 404px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    /* Minimalist ink feed slit */
-    .feed-header {
-      width: 96%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    /* Sleek Blueprint Plotter Dispenser */
+    .plotter-head {
+      width: 100%;
+      background: linear-gradient(180deg, #17447a 0%, #0d2a4f 100%);
+      border: 1.5px solid rgba(148, 203, 255, 0.45);
+      border-bottom: 2px solid var(--bp-cyan);
+      border-radius: 10px 10px 4px 4px;
+      padding: 10px 16px 12px;
+      box-shadow:
+        0 14px 30px rgba(3, 12, 26, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
       position: relative;
       z-index: 3;
     }
 
-    .feed-caption {
-      width: 100%;
+    .plotter-top-bar {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      font-size: 0.6rem;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      margin-bottom: 5px;
-      padding: 0 4px;
+      font-size: 0.61rem;
+      letter-spacing: 0.11em;
+      color: var(--bp-light);
+      margin-bottom: 8px;
     }
 
-    .feed-slit {
-      width: 100%;
-      height: 4px;
-      background: var(--ink);
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--bp-cyan);
+      box-shadow: 0 0 8px var(--bp-cyan), 0 0 14px rgba(92, 200, 255, 0.6);
+      animation: ledPulse 2.4s infinite ease-in-out;
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .plotter-spec {
+      color: rgba(217, 238, 255, 0.72);
+      font-size: 0.58rem;
+    }
+
+    .feed-slot-bezel {
+      background: #061428;
+      border: 1px solid rgba(148, 203, 255, 0.25);
       border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      padding: 2px 6px;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
     }
 
-    /* Clipping viewport so the receipt prints cleanly from the slit */
+    .feed-slot {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(92, 200, 255, 0.45) 50%, transparent 100%);
+      border-radius: 999px;
+    }
+
+    /* Clipping viewport so receipt prints out of the plotter slot */
     .paper-viewport {
       width: 92%;
-      margin-top: -2px;
+      margin-top: -3px;
       padding: 0 6px 24px;
       overflow: hidden;
       position: relative;
@@ -89,7 +141,7 @@
 
     .receipt-wrapper {
       width: 100%;
-      filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.1));
+      filter: drop-shadow(0 16px 28px rgba(3, 12, 26, 0.5));
       transform-origin: top center;
     }
 
@@ -135,10 +187,23 @@
     }
 
     .receipt {
-      background: linear-gradient(180deg, var(--paper-top) 0%, var(--paper) 5%, var(--paper) 100%);
-      padding: 18px 22px 22px;
+      background: linear-gradient(180deg, var(--paper-top) 0%, var(--paper) 6%, var(--paper) 100%);
+      padding: 16px 21px 22px;
       position: relative;
       overflow: hidden;
+      border-left: 1px solid rgba(21, 87, 168, 0.18);
+      border-right: 1px solid rgba(21, 87, 168, 0.18);
+    }
+
+    /* Subtle blueprint corner registration crosshairs */
+    .reg-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.62rem;
+      color: var(--rule);
+      line-height: 1;
+      margin-bottom: 4px;
+      user-select: none;
     }
 
     .center {
@@ -147,25 +212,26 @@
 
     .badge {
       display: inline-block;
-      font-size: 0.61rem;
+      font-size: 0.6rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.11em;
       color: var(--paper);
-      background: var(--ink);
-      padding: 2px 8px;
-      margin-bottom: 8px;
+      background: var(--accent);
+      padding: 2px 9px;
+      margin-bottom: 7px;
     }
 
     .brand {
-      font-size: 1.15rem;
+      font-size: 1.14rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
+      color: var(--ink);
     }
 
     .tagline {
-      font-size: 0.68rem;
-      color: var(--muted);
+      font-size: 0.67rem;
+      color: var(--ink-muted);
       margin-top: 3px;
       letter-spacing: 0.05em;
     }
@@ -173,7 +239,7 @@
     .divider {
       border: none;
       border-top: 1.5px dashed var(--rule);
-      margin: 14px 0;
+      margin: 13px 0;
     }
 
     .row {
@@ -181,7 +247,7 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 10px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       line-height: 1.55;
     }
 
@@ -190,8 +256,8 @@
     }
 
     .sub-item {
-      font-size: 0.7rem;
-      color: var(--muted);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
       padding-left: 12px;
       line-height: 1.48;
     }
@@ -202,16 +268,16 @@
     }
 
     .note-label {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       letter-spacing: 0.09em;
-      color: var(--ink);
+      color: var(--accent);
       text-align: center;
       margin-bottom: 10px;
     }
 
     .note-body {
-      font-size: 0.91rem;
+      font-size: 0.9rem;
       line-height: 1.65;
       white-space: pre-line;
       word-break: break-word;
@@ -222,8 +288,8 @@
 
     .note-status {
       margin-top: 11px;
-      font-size: 0.65rem;
-      color: var(--muted);
+      font-size: 0.64rem;
+      color: var(--ink-muted);
       text-transform: uppercase;
     }
 
@@ -239,32 +305,32 @@
 
     .paid-pill {
       display: inline-block;
-      background: var(--ink);
+      background: var(--accent);
       color: var(--paper);
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       letter-spacing: 0.12em;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 2px;
     }
 
-    /* Monochrome rubber ink stamp */
+    /* Blueprint cobalt rubber ink stamp */
     .ink-stamp {
       position: absolute;
       right: 2px;
       top: -22px;
-      border: 2px solid var(--ink);
-      outline: 1px solid var(--ink);
+      border: 2px solid var(--accent);
+      outline: 1px solid var(--accent);
       outline-offset: 2px;
-      color: var(--ink);
-      font-size: 0.61rem;
+      color: var(--accent);
+      font-size: 0.6rem;
       font-weight: 700;
       letter-spacing: 0.09em;
       padding: 3px 7px;
       text-transform: uppercase;
       opacity: 0;
       pointer-events: none;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(246, 250, 255, 0.92);
       transform: rotate(-10deg) scale(1);
     }
 
@@ -282,7 +348,7 @@
         transform: rotate(-10deg) scale(0.94);
       }
       100% {
-        opacity: 0.88;
+        opacity: 0.9;
         transform: rotate(-10deg) scale(1);
       }
     }
@@ -290,7 +356,7 @@
     .barcode {
       margin: 15px auto 6px;
       width: 196px;
-      height: 34px;
+      height: 33px;
       background: repeating-linear-gradient(
         to right,
         var(--ink) 0px,
@@ -306,40 +372,42 @@
         transparent 12px,
         transparent 14px
       );
+      opacity: 0.9;
     }
 
     .serial {
-      font-size: 0.62rem;
+      font-size: 0.61rem;
       letter-spacing: 0.16em;
-      color: var(--muted);
+      color: var(--ink-muted);
       margin-bottom: 8px;
     }
 
     .footer {
-      font-size: 0.68rem;
-      color: var(--muted);
+      font-size: 0.67rem;
+      color: var(--ink-muted);
       line-height: 1.5;
     }
 
     .reprint-btn {
       margin-top: -6px;
-      background: var(--paper);
-      color: var(--ink);
-      border: 1.5px solid var(--ink);
+      background: rgba(15, 49, 92, 0.85);
+      color: var(--bp-light);
+      border: 1.5px solid rgba(92, 200, 255, 0.55);
       border-radius: 999px;
-      padding: 6px 15px;
+      padding: 7px 17px;
       font-family: inherit;
       font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 6px 16px rgba(3, 12, 26, 0.4);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
     }
 
     .reprint-btn:hover {
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--accent);
+      border-color: var(--bp-cyan);
+      color: #ffffff;
     }
 
     .reprint-btn:active {
@@ -349,20 +417,28 @@
 </head>
 <body>
   <div class="stage">
-    <div class="feed-header" aria-hidden="true">
-      <div class="feed-caption">
-        <span>CONTRAPTION DISPATCH</span>
-        <span>AUTO-PRINT</span>
+    <div class="plotter-head" aria-hidden="true">
+      <div class="plotter-top-bar">
+        <span class="status-indicator"><span class="led"></span> BLUEPRINT PLOTTER</span>
+        <span class="plotter-spec">DWG RB-04 // SCALE 1:1</span>
       </div>
-      <div class="feed-slit"></div>
+      <div class="feed-slot-bezel">
+        <div class="feed-slot"></div>
+      </div>
     </div>
 
     <div class="paper-viewport">
       <main class="receipt-wrapper printing" id="receipt-wrapper">
         <div class="edge-top" aria-hidden="true"></div>
         <article class="receipt">
+          <div class="reg-marks" aria-hidden="true">
+            <span>+</span>
+            <span>SPEC-SHEET</span>
+            <span>+</span>
+          </div>
+
           <header class="center">
-            <span class="badge">OVER-ENGINEERED BREW</span>
+            <span class="badge">SCHEMATIC BREW LOG</span>
             <h1 class="brand">The Rube Brew</h1>
             <p class="tagline">CHAIN-REACTION ESPRESSO &amp; DISPATCH</p>
           </header>
@@ -382,28 +458,27 @@
 
           <hr class="divider" />
 
-          <!-- Brew items: edit any data-price value to update pricing automatically -->
           <section aria-label="Brew items">
-            <div class="row" data-price="4.50">
-              <span>1x KINETIC ESPRESSO</span>
-              <span class="item-price">$4.50</span>
+            <div class="row">
+              <span id="drink-name">1x KINETIC ESPRESSO</span>
+              <span id="drink-price">$4.50</span>
             </div>
             <p class="sub-item" id="step-one">+ MARBLE DROP &amp; SPOON CATAPULT</p>
             <p class="sub-item" id="step-two">+ UNNECESSARY PULLEY EXTRACTION</p>
 
-            <div class="row item-spaced" data-price="1.50">
+            <div class="row item-spaced">
               <span>1x BROTHER'S DAILY NOTE</span>
-              <span class="item-price">$1.50</span>
+              <span id="note-price">$1.50</span>
             </div>
 
-            <div class="row item-spaced" data-price="0.75">
-              <span>1x CONTRAPTION SETUP FEE</span>
-              <span class="item-price">$0.75</span>
+            <div class="row item-spaced">
+              <span id="fee-name">1x CONTRAPTION SETUP FEE</span>
+              <span id="fee-price">$0.75</span>
             </div>
 
-            <div class="row item-spaced" data-price="-1.00">
+            <div class="row item-spaced">
               <span>1x SIBLING LOYALTY CREDIT</span>
-              <span class="item-price">-$1.00</span>
+              <span id="discount-price">-$1.00</span>
             </div>
           </section>
 
@@ -444,7 +519,7 @@
       </main>
     </div>
 
-    <button class="reprint-btn" id="reprint-btn" type="button">↻ REPRINT TICKET</button>
+    <button class="reprint-btn" id="reprint-btn" type="button">↻ RE-PLOT TICKET</button>
   </div>
 
   <script>
@@ -466,7 +541,7 @@
         chaos: "VIBES: IMMACULATE",
         step1: "+ RAMP LAUNCH AT 4.2 MPH",
         step2: "+ DRAMATIC STEAM WHISTLE",
-        stamp: "PAID • SISTER APPROVED"
+        stamp: "PAID • SPEC VERIFIED"
       },
       {
         rig: "RIG: 9 GEARS & GRAVITY",
@@ -480,7 +555,7 @@
         chaos: "LUCK: REQUIRED",
         step1: "+ PENDULUM SWING & BELL DING",
         step2: "+ HIGH-PRESSURE SHOT POUR",
-        stamp: "PAID • CHAOS VERIFIED"
+        stamp: "PAID • CHAOS APPROVED"
       },
       {
         rig: "RIG: 6 PULLEYS & A GEAR",
@@ -491,28 +566,52 @@
       }
     ];
 
+    const DRINK_ITEMS = [
+      "1x KINETIC ESPRESSO",
+      "1x DOUBLE-PULLEY SHOT",
+      "1x GRAVITY-FED CORTADO",
+      "1x HIGH-TORQUE AMERICANO",
+      "1x CHAIN-REACTION DOUBLE",
+      "1x BLUEPRINT RESERVE ROAST"
+    ];
+
+    const FEE_ITEMS = [
+      "1x CONTRAPTION SETUP FEE",
+      "1x MARBLE GRAVITY FUEL",
+      "1x STEAM CALIBRATION",
+      "1x DOMINO RESET INSURANCE",
+      "1x PULLEY GREASE SURCHARGE"
+    ];
+
+    function randomQuarterAmount(min, max) {
+      const steps = Math.round((max - min) / 0.25);
+      const pickedStep = Math.floor(Math.random() * (steps + 1));
+      return min + pickedStep * 0.25;
+    }
+
     function formatCurrency(amount) {
       const sign = amount < 0 ? "-" : "";
       return `${sign}$${Math.abs(amount).toFixed(2)}`;
     }
 
-    function calculateTotals() {
-      const pricedRows = document.querySelectorAll("[data-price]");
-      let total = 0;
+    function randomizePrices() {
+      const drinkName = DRINK_ITEMS[Math.floor(Math.random() * DRINK_ITEMS.length)];
+      const feeName = FEE_ITEMS[Math.floor(Math.random() * FEE_ITEMS.length)];
 
-      pricedRows.forEach((row) => {
-        const val = parseFloat(row.dataset.price) || 0;
-        total += val;
-        const priceLabel = row.querySelector(".item-price");
-        if (priceLabel) {
-          priceLabel.textContent = formatCurrency(val);
-        }
-      });
+      const drinkPrice = randomQuarterAmount(3.75, 6.25);
+      const notePrice = randomQuarterAmount(1.00, 2.25);
+      const feePrice = randomQuarterAmount(0.50, 1.50);
+      const discount = -randomQuarterAmount(0.75, 1.75);
 
-      const totalEl = document.getElementById("total-paid");
-      if (totalEl) {
-        totalEl.textContent = formatCurrency(total);
-      }
+      const totalPaid = drinkPrice + notePrice + feePrice + discount;
+
+      document.getElementById("drink-name").textContent = drinkName;
+      document.getElementById("drink-price").textContent = formatCurrency(drinkPrice);
+      document.getElementById("note-price").textContent = formatCurrency(notePrice);
+      document.getElementById("fee-name").textContent = feeName;
+      document.getElementById("fee-price").textContent = formatCurrency(feePrice);
+      document.getElementById("discount-price").textContent = formatCurrency(discount);
+      document.getElementById("total-paid").textContent = formatCurrency(totalPaid);
     }
 
     function randomizeTelemetry() {
@@ -528,6 +627,7 @@
       const wrapper = document.getElementById("receipt-wrapper");
       const stamp = document.getElementById("ink-stamp");
       randomizeTelemetry();
+      randomizePrices();
 
       wrapper.classList.remove("printing");
       stamp.classList.remove("stamped");
@@ -636,8 +736,8 @@
     }
 
     async function loadReceipt() {
-      calculateTotals();
       randomizeTelemetry();
+      randomizePrices();
 
       const todayKey = getLocalTodayKey();
       const dateEl = document.getElementById("display-date");

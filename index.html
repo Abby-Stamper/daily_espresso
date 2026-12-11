@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily Espresso Receipt</title>
+  <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
@@ -12,7 +13,7 @@
       --bg: #1e1916;
       --paper: #fcfaf5;
       --ink: #231f1d;
-      --muted: #6e655f;`
+      --muted: #6e655f;
       --rule: #c2b9ae;
       --accent: #7a4426;
     }
@@ -212,3 +213,197 @@
 
       <section aria-label="Totals">
         <div class="row total-row">
+          <span>TOTAL DUE</span>
+          <span>$0.00</span>
+        </div>
+        <div class="row">
+          <span>PAID VIA</span>
+          <span>CUSTOM MUG SCAN</span>
+        </div>
+      </section>
+
+      <div class="barcode" aria-hidden="true"></div>
+      <footer class="center footer">
+        <p>THANK YOU FOR BREWING</p>
+        <p>SCAN MUG TOMORROW FOR NEXT SHOT</p>
+      </footer>
+    </article>
+    <div class="edge-bottom" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTp7rXGUHP7aptlOgxERLnJzOaZ_670FluKVpDwy37ZYTzy22sX6W4dGTiNJhBMDGv2Mwpke8Us8Q9H/pub?gid=0&single=true&output=csv";
+
+    const DEFAULT_NOTE =
+      "Good morning! Your Rube Goldberg espresso machine is officially online. Add today's date and note to your Google Sheet to print a custom message right here.";
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function getLocalTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
+    function formatDisplayDate(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      }).toUpperCase();
+    }
+
+    function toDateKey(raw) {
+      if (!raw) return null;
+      const clean = raw.trim();
+
+      let m = clean.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (m) {
+        return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+      }
+
+      m = clean.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
+      if (m) {
+        const year = m[3].length === 2 ? `20${m[3]}` : m[3];
+        return `${year}-${pad(m[1])}-${pad(m[2])}`;
+      }
+
+      const parsed = new Date(clean);
+      if (!Number.isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}`;
+      }
+
+      return null;
+    }
+
+    function normalizeCsvUrl(url) {
+      const trimmed = url.trim();
+      if (!trimmed) return "";
+      if (trimmed.includes("/pubhtml")) {
+        return trimmed.replace("/pubhtml", "/pub?output=csv");
+      }
+      return trimmed;
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (char === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            field += char;
+          }
+        } else if (char === '"') {
+          inQuotes = true;
+        } else if (char === ",") {
+          row.push(field);
+          field = "";
+        } else if (char === "\r" && next === "\n") {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+          i++;
+        } else if (char === "\n" || char === "\r") {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += char;
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      return rows;
+    }
+
+    async function loadReceipt() {
+      const todayKey = getLocalTodayKey();
+      const dateEl = document.getElementById("display-date");
+      const orderEl = document.getElementById("order-number");
+      const noteEl = document.getElementById("note-text");
+      const statusEl = document.getElementById("note-status");
+
+      dateEl.textContent = formatDisplayDate(todayKey);
+
+      const csvUrl = normalizeCsvUrl(SHEET_CSV_URL);
+      if (!csvUrl) {
+        noteEl.textContent = DEFAULT_NOTE;
+        statusEl.textContent = "SAMPLE RECEIPT • CONNECT GOOGLE SHEET CSV URL";
+        return;
+      }
+
+      try {
+        const cacheBuster = `${csvUrl.includes("?") ? "&" : "?"}_t=${Date.now()}`;
+        const response = await fetch(csvUrl + cacheBuster);
+        if (!response.ok) throw new Error("Failed to fetch sheet");
+
+        const csvText = await response.text();
+        const rawRows = parseCSV(csvText);
+
+        const entries = [];
+        rawRows.forEach((cols, idx) => {
+          if (cols.length < 2) return;
+          const dateKey = toDateKey(cols[0]);
+          const note = (cols[1] || "").trim();
+          if (!dateKey || !note) return;
+          entries.push({ dateKey, note, index: idx });
+        });
+
+        let exactIndex = -1;
+        for (let i = entries.length - 1; i >= 0; i--) {
+          if (entries[i].dateKey === todayKey) {
+            exactIndex = i;
+            break;
+          }
+        }
+
+        if (exactIndex !== -1) {
+          const chosen = entries[exactIndex];
+          orderEl.textContent = `ORDER #${String(exactIndex + 1).padStart(4, "0")}`;
+          noteEl.textContent = chosen.note;
+          statusEl.textContent = `BREWED FOR ${formatDisplayDate(chosen.dateKey)}`;
+          return;
+        }
+
+        const pastEntries = entries.filter((e) => e.dateKey <= todayKey);
+        if (pastEntries.length > 0) {
+          const latest = pastEntries[pastEntries.length - 1];
+          const num = entries.indexOf(latest) + 1;
+          orderEl.textContent = `ORDER #${String(num).padStart(4, "0")}`;
+          noteEl.textContent = latest.note;
+          statusEl.textContent = `HOUSE BLEND • FROM ${formatDisplayDate(latest.dateKey)}`;
+          return;
+        }
+
+        noteEl.textContent = DEFAULT_NOTE;
+        statusEl.textContent = "HOUSE BLEND BACKUP • NO NOTE SCHEDULED TODAY";
+      } catch (err) {
+        noteEl.textContent = DEFAULT_NOTE;
+        statusEl.textContent = "OFFLINE HOUSE BLEND • CHECK SHEET PUBLISH SETTINGS";
+      }
+    }
+
+    loadReceipt();
+  </script>
+</body>
+</html>

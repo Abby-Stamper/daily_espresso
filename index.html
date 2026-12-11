@@ -10,12 +10,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #1e1916;
-      --paper: #fcfaf5;
-      --ink: #231f1d;
-      --muted: #6e655f;
-      --rule: #c2b9ae;
-      --accent: #7a4426;
+      --bg-top: #2c211b;
+      --bg-bottom: #16110e;
+      --slot-dark: #1d1714;
+      --slot-brass: #b8894a;
+      --paper: #fcf8ef;
+      --paper-edge: #efe6d5;
+      --ink: #221d1a;
+      --muted: #6f655d;
+      --rule: #c5baa9;
+      --accent: #8c4620;
+      --stamp: #b43b25;
     }
 
     * {
@@ -27,83 +32,211 @@
     body {
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 16px;
-      background: radial-gradient(circle at top, #2e2621 0%, var(--bg) 75%);
+      padding: 26px 14px 36px;
+      background:
+        radial-gradient(circle at 50% 12%, #3a2b22 0%, var(--bg-top) 42%, var(--bg-bottom) 100%);
       font-family: "Space Mono", "Courier New", Courier, monospace;
       color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 404px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Thermal printer slot header */
+    .printer-head {
+      width: 100%;
+      background: linear-gradient(180deg, #352b25 0%, var(--slot-dark) 100%);
+      border: 1.5px solid #4a3c33;
+      border-bottom: 3px solid var(--slot-brass);
+      border-radius: 14px 14px 6px 6px;
+      padding: 11px 16px 13px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+      position: relative;
+      z-index: 3;
+    }
+
+    .printer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+      color: #d6c3a5;
+      margin-bottom: 8px;
+    }
+
+    .led-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4cd964;
+      box-shadow: 0 0 8px #4cd964;
+      animation: pulseLed 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseLed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .paper-slot {
+      height: 8px;
+      width: 96%;
+      margin: 0 auto;
+      background: #0b0807;
+      border-radius: 999px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Clipping viewport so the paper emerges out of the slot */
+    .paper-viewport {
+      width: 93%;
+      margin-top: -5px;
+      padding: 0 6px 24px;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
     }
 
     .receipt-wrapper {
       width: 100%;
-      max-width: 380px;
-      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
+      transform-origin: top center;
+    }
+
+    .receipt-wrapper.printing {
+      animation: feedPaper 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes feedPaper {
+      0% {
+        transform: translateY(-96%);
+      }
+      28% {
+        transform: translateY(-64%);
+      }
+      35% {
+        transform: translateY(-64%);
+      }
+      66% {
+        transform: translateY(-26%);
+      }
+      73% {
+        transform: translateY(-26%);
+      }
+      100% {
+        transform: translateY(0%);
+      }
     }
 
     .edge-top,
     .edge-bottom {
-      height: 12px;
+      height: 11px;
       width: 100%;
-      background-size: 16px 12px;
+      background-size: 16px 11px;
       background-repeat: repeat-x;
     }
 
     .edge-top {
-      background-image: radial-gradient(circle at 8px 0, transparent 6px, var(--paper) 6.5px);
+      background-image: radial-gradient(circle at 8px 0, transparent 5.5px, var(--paper) 6px);
     }
 
     .edge-bottom {
-      background-image: radial-gradient(circle at 8px 12px, transparent 6px, var(--paper) 6.5px);
+      background-image: radial-gradient(circle at 8px 11px, transparent 5.5px, var(--paper) 6px);
     }
 
     .receipt {
-      background-color: var(--paper);
-      padding: 22px 24px 24px;
+      background: linear-gradient(180deg, var(--paper-edge) 0%, var(--paper) 6%, var(--paper) 100%);
+      padding: 18px 22px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle espresso cup ring stain */
+    .coffee-ring {
+      position: absolute;
+      top: -22px;
+      right: -24px;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 4px solid rgba(124, 72, 36, 0.085);
+      box-shadow:
+        inset 0 0 0 2px rgba(124, 72, 36, 0.045),
+        0 0 0 2px rgba(124, 72, 36, 0.035);
+      pointer-events: none;
     }
 
     .center {
       text-align: center;
     }
 
+    .badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: var(--paper);
+      background: var(--ink);
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-bottom: 7px;
+    }
+
     .brand {
-      font-size: 1.08rem;
+      font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
 
     .tagline {
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
       letter-spacing: 0.04em;
     }
 
     .divider {
       border: none;
       border-top: 1.5px dashed var(--rule);
-      margin: 15px 0;
+      margin: 14px 0;
     }
 
     .row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
-      font-size: 0.78rem;
+      gap: 10px;
+      font-size: 0.76rem;
       line-height: 1.55;
     }
 
     .sub-item {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
-      padding-left: 14px;
-      line-height: 1.45;
+      padding-left: 12px;
+      line-height: 1.48;
     }
 
     .note-section {
-      margin: 4px 0;
+      position: relative;
+      padding: 4px 0 6px;
     }
 
     .note-label {
@@ -116,18 +249,24 @@
     }
 
     .note-body {
-      font-size: 0.9rem;
+      font-size: 0.91rem;
       line-height: 1.65;
       white-space: pre-line;
       word-break: break-word;
       color: var(--ink);
+      position: relative;
+      z-index: 2;
     }
 
     .note-status {
-      margin-top: 10px;
-      font-size: 0.68rem;
+      margin-top: 11px;
+      font-size: 0.66rem;
       color: var(--muted);
       text-transform: uppercase;
+    }
+
+    .totals-wrap {
+      position: relative;
     }
 
     .total-row {
@@ -135,10 +274,48 @@
       font-weight: 700;
     }
 
+    /* Slanted rubber ink stamp */
+    .ink-stamp {
+      position: absolute;
+      right: 2px;
+      top: -18px;
+      border: 2.5px solid var(--stamp);
+      color: var(--stamp);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(252, 248, 239, 0.78);
+      transform: rotate(-11deg) scale(1);
+    }
+
+    .ink-stamp.stamped {
+      animation: stampSlam 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) 1.4s forwards;
+    }
+
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: rotate(-11deg) scale(2.1);
+      }
+      70% {
+        opacity: 0.92;
+        transform: rotate(-11deg) scale(0.94);
+      }
+      100% {
+        opacity: 0.85;
+        transform: rotate(-11deg) scale(1);
+      }
+    }
+
     .barcode {
-      margin: 16px auto 8px;
-      width: 190px;
-      height: 36px;
+      margin: 15px auto 6px;
+      width: 196px;
+      height: 34px;
       background: repeating-linear-gradient(
         to right,
         var(--ink) 0px,
@@ -157,85 +334,186 @@
       opacity: 0.85;
     }
 
+    .serial {
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
     .footer {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--muted);
       line-height: 1.5;
+    }
+
+    .reprint-btn {
+      margin-top: -6px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #d6c3a5;
+      border: 1px solid rgba(214, 195, 165, 0.25);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .reprint-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .reprint-btn:active {
+      transform: scale(0.97);
     }
   </style>
 </head>
 <body>
-  <main class="receipt-wrapper">
-    <div class="edge-top" aria-hidden="true"></div>
-    <article class="receipt">
-      <header class="center">
-        <h1 class="brand">Kinetic Espresso Co.</h1>
-        <p class="tagline">RUBE GOLDBERG SINGLE-SHOT DISPATCH</p>
-      </header>
+  <div class="stage">
+    <div class="printer-head" aria-hidden="true">
+      <div class="printer-meta">
+        <span class="led-group"><span class="led"></span> RUBE-O-MATIC MK-IV</span>
+        <span>THERMAL FEED</span>
+      </div>
+      <div class="paper-slot"></div>
+    </div>
 
-      <hr class="divider" />
+    <div class="paper-viewport">
+      <main class="receipt-wrapper printing" id="receipt-wrapper">
+        <div class="edge-top" aria-hidden="true"></div>
+        <article class="receipt">
+          <div class="coffee-ring" aria-hidden="true"></div>
 
-      <section aria-label="Order details">
-        <div class="row">
-          <span id="order-number">ORDER #0001</span>
-          <span id="display-date">--/--/----</span>
-        </div>
-        <div class="row">
-          <span>MACHINE: CONTRAPTION MK-I</span>
-          <span>1 SHOT</span>
-        </div>
-      </section>
+          <header class="center">
+            <span class="badge">OVER-ENGINEERED BREW</span>
+            <h1 class="brand">The Rube Brew</h1>
+            <p class="tagline">CHAIN-REACTION ESPRESSO &amp; DISPATCH</p>
+          </header>
 
-      <hr class="divider" />
+          <hr class="divider" />
 
-      <section aria-label="Brew items">
-        <div class="row">
-          <span>1x KINETIC ESPRESSO</span>
-          <span>$0.00</span>
-        </div>
-        <p class="sub-item">+ MARBLE DROP &amp; LEVER TRIP</p>
-        <p class="sub-item">+ STEAM &amp; CREMA EXTRACTION</p>
-        <div class="row" style="margin-top: 6px;">
-          <span>1x BROTHER'S DAILY NOTE</span>
-          <span>$0.00</span>
-        </div>
-      </section>
+          <section aria-label="Order details">
+            <div class="row">
+              <span id="order-number">ORDER #0001</span>
+              <span id="display-date">--/--/----</span>
+            </div>
+            <div class="row">
+              <span id="rig-status">RIG: 14 DOMINOES</span>
+              <span id="chaos-level">CHAOS: 98%</span>
+            </div>
+          </section>
 
-      <hr class="divider" />
+          <hr class="divider" />
 
-      <section class="note-section" aria-label="Daily note">
-        <div class="note-label">*** TODAY'S DISPATCH ***</div>
-        <p id="note-text" class="note-body">Pulling today's shot from the machine...</p>
-        <p id="note-status" class="note-status"></p>
-      </section>
+          <section aria-label="Brew items">
+            <div class="row">
+              <span>1x KINETIC ESPRESSO</span>
+              <span>$0.00</span>
+            </div>
+            <p class="sub-item" id="step-one">+ MARBLE DROP &amp; SPOON CATAPULT</p>
+            <p class="sub-item" id="step-two">+ UNNECESSARY PULLEY EXTRACTION</p>
+            <div class="row" style="margin-top: 6px;">
+              <span>1x BROTHER'S DAILY NOTE</span>
+              <span>$0.00</span>
+            </div>
+            <p class="sub-item">+ SIBLING SURCHARGE (WAIVED)</p>
+          </section>
 
-      <hr class="divider" />
+          <hr class="divider" />
 
-      <section aria-label="Totals">
-        <div class="row total-row">
-          <span>TOTAL DUE</span>
-          <span>$0.00</span>
-        </div>
-        <div class="row">
-          <span>PAID VIA</span>
-          <span>CUSTOM MUG SCAN</span>
-        </div>
-      </section>
+          <section class="note-section" aria-label="Daily note">
+            <div class="note-label">*** TODAY'S TRANSMISSION ***</div>
+            <p id="note-text" class="note-body">Pulling today's shot from the machine...</p>
+            <p id="note-status" class="note-status"></p>
+          </section>
 
-      <div class="barcode" aria-hidden="true"></div>
-      <footer class="center footer">
-        <p>THANK YOU FOR BREWING</p>
-        <p>SCAN MUG TOMORROW FOR NEXT SHOT</p>
-      </footer>
-    </article>
-    <div class="edge-bottom" aria-hidden="true"></div>
-  </main>
+          <hr class="divider" />
+
+          <section class="totals-wrap" aria-label="Totals">
+            <div class="ink-stamp stamped" id="ink-stamp">SISTER APPROVED</div>
+            <div class="row total-row">
+              <span>TOTAL DUE</span>
+              <span>$0.00</span>
+            </div>
+            <div class="row">
+              <span>PAID VIA</span>
+              <span>CUSTOM MUG SCAN</span>
+            </div>
+          </section>
+
+          <div class="barcode" aria-hidden="true"></div>
+          <p class="center serial" id="serial-code">RB-2026-ESPRESSO-01</p>
+          <footer class="center footer">
+            <p>KEEP MUG UPRIGHT • DRINK WHILE HOT</p>
+            <p>SCAN TOMORROW FOR NEXT CHAIN REACTION</p>
+          </footer>
+        </article>
+        <div class="edge-bottom" aria-hidden="true"></div>
+      </main>
+    </div>
+
+    <button class="reprint-btn" id="reprint-btn" type="button">↻ REPRINT TICKET</button>
+  </div>
 
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTp7rXGUHP7aptlOgxERLnJzOaZ_670FluKVpDwy37ZYTzy22sX6W4dGTiNJhBMDGv2Mwpke8Us8Q9H/pub?gid=0&single=true&output=csv";
 
     const DEFAULT_NOTE =
       "Good morning! Your Rube Goldberg espresso machine is officially online. Add today's date and note to your Google Sheet to print a custom message right here.";
+
+    const TELEMETRY = [
+      {
+        rig: "RIG: 14 DOMINOES",
+        chaos: "CHAOS: 98%",
+        step1: "+ MARBLE DROP & SPOON CATAPULT",
+        step2: "+ UNNECESSARY PULLEY EXTRACTION",
+        stamp: "SISTER APPROVED"
+      },
+      {
+        rig: "RIG: 3 LEVERS & A BOOT",
+        chaos: "VIBES: IMMACULATE",
+        step1: "+ RAMP LAUNCH AT 4.2 MPH",
+        step2: "+ DRAMATIC STEAM WHISTLE",
+        stamp: "CAFFEINE AUTHORIZED"
+      },
+      {
+        rig: "RIG: 9 GEARS & GRAVITY",
+        chaos: "OSHA SCORE: 2/10",
+        step1: "+ MOUSETRAP TRIGGER RELEASE",
+        step2: "+ PRECISION CREMA DRIP",
+        stamp: "100% OVER-ENGINEERED"
+      },
+      {
+        rig: "RIG: 22 BALL BEARINGS",
+        chaos: "LUCK: REQUIRED",
+        step1: "+ PENDULUM SWING & BELL DING",
+        step2: "+ HIGH-PRESSURE SHOT POUR",
+        stamp: "CHAOS VERIFIED"
+      }
+    ];
+
+    function randomizeTelemetry() {
+      const pick = TELEMETRY[Math.floor(Math.random() * TELEMETRY.length)];
+      document.getElementById("rig-status").textContent = pick.rig;
+      document.getElementById("chaos-level").textContent = pick.chaos;
+      document.getElementById("step-one").textContent = pick.step1;
+      document.getElementById("step-two").textContent = pick.step2;
+      document.getElementById("ink-stamp").textContent = pick.stamp;
+    }
+
+    function replayPrintAnimation() {
+      const wrapper = document.getElementById("receipt-wrapper");
+      const stamp = document.getElementById("ink-stamp");
+      randomizeTelemetry();
+
+      wrapper.classList.remove("printing");
+      stamp.classList.remove("stamped");
+      void wrapper.offsetWidth;
+      wrapper.classList.add("printing");
+      stamp.classList.add("stamped");
+    }
 
     function pad(n) {
       return String(n).padStart(2, "0");
@@ -337,13 +615,17 @@
     }
 
     async function loadReceipt() {
+      randomizeTelemetry();
+
       const todayKey = getLocalTodayKey();
       const dateEl = document.getElementById("display-date");
       const orderEl = document.getElementById("order-number");
+      const serialEl = document.getElementById("serial-code");
       const noteEl = document.getElementById("note-text");
       const statusEl = document.getElementById("note-status");
 
       dateEl.textContent = formatDisplayDate(todayKey);
+      serialEl.textContent = `RB-${todayKey.replace(/-/g, "")}-SHOT`;
 
       const csvUrl = normalizeCsvUrl(SHEET_CSV_URL);
       if (!csvUrl) {
@@ -379,7 +661,9 @@
 
         if (exactIndex !== -1) {
           const chosen = entries[exactIndex];
-          orderEl.textContent = `ORDER #${String(exactIndex + 1).padStart(4, "0")}`;
+          const num = String(exactIndex + 1).padStart(4, "0");
+          orderEl.textContent = `ORDER #${num}`;
+          serialEl.textContent = `RB-${chosen.dateKey.replace(/-/g, "")}-${num}`;
           noteEl.textContent = chosen.note;
           statusEl.textContent = `BREWED FOR ${formatDisplayDate(chosen.dateKey)}`;
           return;
@@ -388,8 +672,9 @@
         const pastEntries = entries.filter((e) => e.dateKey <= todayKey);
         if (pastEntries.length > 0) {
           const latest = pastEntries[pastEntries.length - 1];
-          const num = entries.indexOf(latest) + 1;
-          orderEl.textContent = `ORDER #${String(num).padStart(4, "0")}`;
+          const num = String(entries.indexOf(latest) + 1).padStart(4, "0");
+          orderEl.textContent = `ORDER #${num}`;
+          serialEl.textContent = `RB-${latest.dateKey.replace(/-/g, "")}-${num}`;
           noteEl.textContent = latest.note;
           statusEl.textContent = `HOUSE BLEND • FROM ${formatDisplayDate(latest.dateKey)}`;
           return;
@@ -403,6 +688,7 @@
       }
     }
 
+    document.getElementById("reprint-btn").addEventListener("click", replayPrintAnimation);
     loadReceipt();
   </script>
 </body>

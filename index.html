@@ -185,6 +185,10 @@
       line-height: 1.55;
     }
 
+    .item-spaced {
+      margin-top: 6px;
+    }
+
     .sub-item {
       font-size: 0.7rem;
       color: var(--muted);
@@ -228,15 +232,27 @@
     }
 
     .total-row {
-      font-size: 0.9rem;
+      font-size: 0.94rem;
       font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .paid-pill {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 1px 7px;
+      border-radius: 2px;
     }
 
     /* Monochrome rubber ink stamp */
     .ink-stamp {
       position: absolute;
       right: 2px;
-      top: -19px;
+      top: -22px;
       border: 2px solid var(--ink);
       outline: 1px solid var(--ink);
       outline-offset: 2px;
@@ -248,7 +264,7 @@
       text-transform: uppercase;
       opacity: 0;
       pointer-events: none;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       transform: rotate(-10deg) scale(1);
     }
 
@@ -366,18 +382,29 @@
 
           <hr class="divider" />
 
+          <!-- Brew items: edit any data-price value to update pricing automatically -->
           <section aria-label="Brew items">
-            <div class="row">
+            <div class="row" data-price="4.50">
               <span>1x KINETIC ESPRESSO</span>
-              <span>$0.00</span>
+              <span class="item-price">$4.50</span>
             </div>
             <p class="sub-item" id="step-one">+ MARBLE DROP &amp; SPOON CATAPULT</p>
             <p class="sub-item" id="step-two">+ UNNECESSARY PULLEY EXTRACTION</p>
-            <div class="row" style="margin-top: 6px;">
+
+            <div class="row item-spaced" data-price="1.50">
               <span>1x BROTHER'S DAILY NOTE</span>
-              <span>$0.00</span>
+              <span class="item-price">$1.50</span>
             </div>
-            <p class="sub-item">+ SIBLING SURCHARGE (WAIVED)</p>
+
+            <div class="row item-spaced" data-price="0.75">
+              <span>1x CONTRAPTION SETUP FEE</span>
+              <span class="item-price">$0.75</span>
+            </div>
+
+            <div class="row item-spaced" data-price="-1.00">
+              <span>1x SIBLING LOYALTY CREDIT</span>
+              <span class="item-price">-$1.00</span>
+            </div>
           </section>
 
           <hr class="divider" />
@@ -391,14 +418,18 @@
           <hr class="divider" />
 
           <section class="totals-wrap" aria-label="Totals">
-            <div class="ink-stamp stamped" id="ink-stamp">SISTER APPROVED</div>
+            <div class="ink-stamp stamped" id="ink-stamp">PAID IN FULL</div>
             <div class="row total-row">
-              <span>TOTAL DUE</span>
-              <span>$0.00</span>
+              <span>TOTAL PAID</span>
+              <span id="total-paid">$5.75</span>
             </div>
             <div class="row">
+              <span>STATUS</span>
+              <span class="paid-pill">PAID</span>
+            </div>
+            <div class="row" style="margin-top: 3px;">
               <span>PAID VIA</span>
-              <span>CUSTOM MUG SCAN</span>
+              <span>MUG QR SCAN</span>
             </div>
           </section>
 
@@ -428,37 +459,61 @@
         chaos: "CHAOS: 98%",
         step1: "+ MARBLE DROP & SPOON CATAPULT",
         step2: "+ UNNECESSARY PULLEY EXTRACTION",
-        stamp: "SISTER APPROVED"
+        stamp: "PAID IN FULL"
       },
       {
         rig: "RIG: 3 LEVERS & A BOOT",
         chaos: "VIBES: IMMACULATE",
         step1: "+ RAMP LAUNCH AT 4.2 MPH",
         step2: "+ DRAMATIC STEAM WHISTLE",
-        stamp: "CAFFEINE AUTHORIZED"
+        stamp: "PAID • SISTER APPROVED"
       },
       {
         rig: "RIG: 9 GEARS & GRAVITY",
         chaos: "OSHA SCORE: 2/10",
         step1: "+ SPRING-LOADED LEVER TRIP",
         step2: "+ PRECISION CREMA DRIP",
-        stamp: "100% OVER-ENGINEERED"
+        stamp: "PAID • CAFFEINE CLEARED"
       },
       {
         rig: "RIG: 22 BALL BEARINGS",
         chaos: "LUCK: REQUIRED",
         step1: "+ PENDULUM SWING & BELL DING",
         step2: "+ HIGH-PRESSURE SHOT POUR",
-        stamp: "CHAOS VERIFIED"
+        stamp: "PAID • CHAOS VERIFIED"
       },
       {
         rig: "RIG: 6 PULLEYS & A GEAR",
         chaos: "PHYSICS: OPTIONAL",
         step1: "+ TEETER-TOTTER BEAN DROP",
         step2: "+ BELLOWS-POWERED EXTRACTION",
-        stamp: "CONTRAPTION PASSED"
+        stamp: "PAID IN FULL"
       }
     ];
+
+    function formatCurrency(amount) {
+      const sign = amount < 0 ? "-" : "";
+      return `${sign}$${Math.abs(amount).toFixed(2)}`;
+    }
+
+    function calculateTotals() {
+      const pricedRows = document.querySelectorAll("[data-price]");
+      let total = 0;
+
+      pricedRows.forEach((row) => {
+        const val = parseFloat(row.dataset.price) || 0;
+        total += val;
+        const priceLabel = row.querySelector(".item-price");
+        if (priceLabel) {
+          priceLabel.textContent = formatCurrency(val);
+        }
+      });
+
+      const totalEl = document.getElementById("total-paid");
+      if (totalEl) {
+        totalEl.textContent = formatCurrency(total);
+      }
+    }
 
     function randomizeTelemetry() {
       const pick = TELEMETRY[Math.floor(Math.random() * TELEMETRY.length)];
@@ -581,6 +636,7 @@
     }
 
     async function loadReceipt() {
+      calculateTotals();
       randomizeTelemetry();
 
       const todayKey = getLocalTodayKey();

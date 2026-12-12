@@ -445,7 +445,7 @@
             </div>
 
             <div class="row item-spaced">
-              <span>1x OLDER BROTHER DISCOUNT</span>
+              <span>1x FAVORITE BROTHER DISCOUNT</span>
               <span id="discount-price">-$1.25</span>
             </div>
           </section>
@@ -493,8 +493,24 @@
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTp7rXGUHP7aptlOgxERLnJzOaZ_670FluKVpDwy37ZYTzy22sX6W4dGTiNJhBMDGv2Mwpke8Us8Q9H/pub?gid=0&single=true&output=csv";
 
-    const DEFAULT_NOTE =
-      "Good morning! Your tiny Rube Goldberg coffee machine is officially awake. Add today's date and note to your Google Sheet to print a cute message right here.";
+    // Short random notes used automatically if today's date has no note in your Google Sheet
+    const BACKUP_NOTES = [
+      "Good morning! No custom dispatch today, just a reminder that you're doing great. Go crush it!",
+      "House blend forecast: 100% chance you feel unstoppable after this shot. Have the best day!",
+      "Tiny machine status: all gears turning, zero thoughts yet. Drink your coffee first!",
+      "Friendly morning reminder to drink some water after this espresso. Proud of you always!",
+      "No scheduled note today, so the contraption auto-brewed some extra good luck for you.",
+      "Warning: this cup contains high levels of sibling appreciation and questionable physics.",
+      "Take a deep breath, sip slowly, and tackle one thing at a time today. You've got this!",
+      "Daily trivia: a group of flamingos is called a flamboyance. Go be flamboyant today!",
+      "The marbles rolled, the levers tipped, and the verdict is in: today is going to be a good day.",
+      "Morning check-in! Hope your day is smooth, your coffee is hot, and your inbox is merciful.",
+      "Auto-dispatch: sending you good vibes, sharp focus, and zero minor inconveniences today.",
+      "Even when I forget to type a note, this mug is still rooting for you. Have a great one!",
+      "Caffeine loading... please wait until cup is empty before making major life decisions.",
+      "Fun fact: you're officially my favorite brother (don't let it go to your head). Happy sipping!",
+      "Tiny contraption says: step 1, drink coffee. Step 2, conquer the world. Step 3, repeat."
+    ];
 
     const TELEMETRY = [
       {
@@ -556,6 +572,19 @@
       "1x STEAM WHISTLE SOLO"
     ];
 
+    let usingRandomBackupNote = false;
+    let lastBackupIndex = -1;
+
+    function getRandomBackupNote() {
+      if (BACKUP_NOTES.length === 1) return BACKUP_NOTES[0];
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * BACKUP_NOTES.length);
+      } while (idx === lastBackupIndex);
+      lastBackupIndex = idx;
+      return BACKUP_NOTES[idx];
+    }
+
     function randomQuarterAmount(min, max) {
       const steps = Math.round((max - min) / 0.25);
       const pickedStep = Math.floor(Math.random() * (steps + 1));
@@ -602,6 +631,10 @@
       const stamp = document.getElementById("ink-stamp");
       randomizeTelemetry();
       randomizePrices();
+
+      if (usingRandomBackupNote) {
+        document.getElementById("note-text").textContent = getRandomBackupNote();
+      }
 
       wrapper.classList.remove("printing");
       stamp.classList.remove("stamped");
@@ -725,8 +758,9 @@
 
       const csvUrl = normalizeCsvUrl(SHEET_CSV_URL);
       if (!csvUrl) {
-        noteEl.textContent = DEFAULT_NOTE;
-        statusEl.textContent = "SAMPLE RECEIPT • CONNECT GOOGLE SHEET CSV URL";
+        usingRandomBackupNote = true;
+        noteEl.textContent = getRandomBackupNote();
+        statusEl.textContent = `HOUSE BLEND • ${formatDisplayDate(todayKey)}`;
         return;
       }
 
@@ -756,6 +790,7 @@
         }
 
         if (exactIndex !== -1) {
+          usingRandomBackupNote = false;
           const chosen = entries[exactIndex];
           const num = String(exactIndex + 1).padStart(4, "0");
           orderEl.textContent = `TICKET #${num}`;
@@ -765,22 +800,14 @@
           return;
         }
 
-        const pastEntries = entries.filter((e) => e.dateKey <= todayKey);
-        if (pastEntries.length > 0) {
-          const latest = pastEntries[pastEntries.length - 1];
-          const num = String(entries.indexOf(latest) + 1).padStart(4, "0");
-          orderEl.textContent = `TICKET #${num}`;
-          serialEl.textContent = `XOXO-${latest.dateKey.replace(/-/g, "")}-${num}`;
-          noteEl.textContent = latest.note;
-          statusEl.textContent = `HOUSE BLEND • FROM ${formatDisplayDate(latest.dateKey)}`;
-          return;
-        }
-
-        noteEl.textContent = DEFAULT_NOTE;
-        statusEl.textContent = "HOUSE BLEND BACKUP • NO NOTE SCHEDULED TODAY";
+        // No note scheduled for today: serve a short random backup note
+        usingRandomBackupNote = true;
+        noteEl.textContent = getRandomBackupNote();
+        statusEl.textContent = `HOUSE BLEND • AUTO-BREWED FOR ${formatDisplayDate(todayKey)}`;
       } catch (err) {
-        noteEl.textContent = DEFAULT_NOTE;
-        statusEl.textContent = "OFFLINE HOUSE BLEND • CHECK SHEET PUBLISH SETTINGS";
+        usingRandomBackupNote = true;
+        noteEl.textContent = getRandomBackupNote();
+        statusEl.textContent = `HOUSE BLEND • AUTO-BREWED FOR ${formatDisplayDate(todayKey)}`;
       }
     }
 
